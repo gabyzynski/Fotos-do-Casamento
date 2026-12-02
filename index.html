@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fotos do casamento</title>
+<meta property="og:title" content="Fotos do nosso casamento 💛">
+<meta property="og:description" content="Tire fotos e envie direto para o álbum dos noivos.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💍</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<script>
+  /* =========================================================
+     CONFIGURAÇÃO — edite só este bloco
+     ========================================================= */
+  const CONFIG = {
+    URL_SCRIPT: 'https://script.google.com/macros/s/AKfycbzgrNliEFNwEWNamxpxDrDTdzjbYog0Fed_Zy_8DLFQMTbLtSEQPCECuw9JviOgddH5/exec',
+    NOMES: 'Philipe e Gabriela',
+    DATA: '13.12.2026',
+    MENSAGEM: 'Ajude-nos a guardar cada momento: tire fotos e elas vão direto para o nosso álbum.',
+    MAX_MB_FOTO: 100,
+    MAX_MB_VIDEO: 20
+  };
+</script>
+
+<style>
+  :root {
+    --fundo: #faf7f2;
+    --cartao: #ffffff;
+    --texto: #2f2a26;
+    --suave: #7a7067;
+    --destaque: #8a9a7b;
+    --destaque-escuro: #6f7f61;
+    --ouro: #b89b6a;
+    --linha: #e8e1d7;
+    --erro: #b5533c;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    background: var(--fundo);
+    color: var(--texto);
+    font-family: Inter, system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .pagina {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 40px 22px 48px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header { text-align: center; margin-bottom: 28px; }
+  .selo { font-size: 12px; letter-spacing: .28em; text-transform: uppercase; color: var(--ouro); }
+  h1 {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-weight: 500;
+    font-size: 44px;
+    line-height: 1.05;
+    margin: 12px 0 6px;
+  }
+  .data { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 20px; color: var(--suave); }
+  .ornamento { width: 56px; height: 1px; background: var(--ouro); margin: 18px auto; }
+  .mensagem { font-size: 15px; line-height: 1.55; color: var(--suave); margin: 0; }
+
+  label.campo { display: block; font-size: 13px; color: var(--suave); margin: 4px 0 6px; }
+  input[type=text] {
+    width: 100%;
+    font: inherit;
+    font-size: 16px;
+    padding: 14px 16px;
+    border: 1px solid var(--linha);
+    border-radius: 12px;
+    background: var(--cartao);
+    color: var(--texto);
+    outline: none;
+  }
+  input[type=text]:focus { border-color: var(--destaque); }
+
+  .botoes { display: grid; gap: 12px; margin: 20px 0 8px; }
+  .botao {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    width: 100%; padding: 18px; border-radius: 14px;
+    font: inherit; font-size: 17px; font-weight: 600;
+    cursor: pointer; border: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform .1s, background .2s;
+  }
+  .botao:active { transform: scale(.98); }
+  .botao svg { width: 22px; height: 22px; flex: none; }
+  .principal { background: var(--destaque); color: #fff; }
+  .principal:active { background: var(--destaque-escuro); }
+  .secundario { background: var(--cartao); color: var(--texto); border: 1px solid var(--linha); }
+  input[type=file] { display: none; }
+
+  .aviso {
+    background: #fff4e5; border: 1px solid #f0d3a8; color: #7a4b12;
+    border-radius: 12px; padding: 12px 14px; font-size: 13px; margin-bottom: 16px;
+  }
+
+  .contador { text-align: center; font-size: 14px; color: var(--suave); min-height: 20px; margin: 8px 0 16px; }
+
+  .lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .item {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--cartao); border: 1px solid var(--linha);
+    border-radius: 12px; padding: 10px;
+  }
+  .miniatura {
+    width: 48px; height: 48px; border-radius: 8px; object-fit: cover;
+    background: var(--linha); flex: none;
+    display: flex; align-items: center; justify-content: center; font-size: 20px;
+  }
+  .info { flex: 1; min-width: 0; }
+  .nome-arq { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .status { font-size: 12px; color: var(--suave); margin-top: 2px; }
+  .barra { height: 3px; background: var(--linha); border-radius: 2px; margin-top: 6px; overflow: hidden; }
+  .barra span { display: block; height: 100%; width: 30%; background: var(--destaque); animation: carregando 1.2s ease-in-out infinite; }
+  @keyframes carregando { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+  .item.ok .status { color: var(--destaque-escuro); }
+  .item.erro .status { color: var(--erro); }
+  .repetir {
+    font: inherit; font-size: 13px; font-weight: 600; color: var(--erro);
+    background: none; border: 1px solid currentColor; border-radius: 999px;
+    padding: 6px 12px; cursor: pointer; flex: none;
+  }
+  footer { margin-top: auto; padding-top: 32px; text-align: center; font-size: 12px; color: var(--suave); }
+</style>
+</head>
+<body>
+<main class="pagina">
+  <header>
+    <div class="selo">Nosso casamento</div>
+    <h1 id="nomes"></h1>
+    <div class="data" id="data"></div>
+    <div class="ornamento"></div>
+    <p class="mensagem" id="mensagem"></p>
+  </header>
+
+  <div class="aviso" id="aviso" hidden>
+    Falta configurar o <strong>URL_SCRIPT</strong> no início do arquivo index.html (o link do Apps Script que termina em /exec).
+  </div>
+
+  <label class="campo" for="convidado">Seu nome (para sabermos quem tirou)</label>
+  <input type="text" id="convidado" placeholder="Ex.: Tia Marta" autocomplete="name" maxlength="60">
+
+  <div class="botoes">
+    <button class="botao principal" id="btnCamera" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>
+      Tirar foto
+    </button>
+    <button class="botao secundario" id="btnGaleria" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg>
+      Enviar da galeria
+    </button>
+  </div>
+  <input type="file" id="arqCamera" accept="image/*" capture="environment">
+  <input type="file" id="arqGaleria" accept="image/*,video/*" multiple>
+
+  <div class="contador" id="contador"></div>
+  <ul class="lista" id="lista"></ul>
+
+  <footer>As fotos vão direto para o álbum dos noivos 💛</footer>
+</main>
+
+<script>
+  // Fotos acima deste tamanho são reduzidas no celular antes do envio (mais rápido e confiável).
+  const LIMITE_SEM_REDUZIR = 4 * 1024 * 1024;
+  const LADO_MAX = 3000;
+
+  const $ = id => document.getElementById(id);
+  $('nomes').textContent = CONFIG.NOMES;
+  $('data').textContent = CONFIG.DATA;
+  $('mensagem').textContent = CONFIG.MENSAGEM;
+  document.title = CONFIG.NOMES + ' · Fotos';
+
+  const configurado = /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(CONFIG.URL_SCRIPT.trim());
+  if (!configurado) $('aviso').hidden = false;
+
+  const campoNome = $('convidado');
+  try { campoNome.value = localStorage.getItem('convidado') || ''; } catch (e) {}
+  campoNome.addEventListener('change', () => {
+    try { localStorage.setItem('convidado', campoNome.value.trim()); } catch (e) {}
+  });
+
+  $('btnCamera').addEventListener('click', () => $('arqCamera').click());
+  $('btnGaleria').addEventListener('click', () => $('arqGaleria').click());
+  ['arqCamera', 'arqGaleria'].forEach(id => {
+    $(id).addEventListener('change', e => {
+      adicionar(e.target.files);
+      e.target.value = '';
+    });
+  });
+
+  const fila = [];
+  let ocupado = false;
+  let enviadas = 0;
+
+  window.addEventListener('beforeunload', e => {
+    if (ocupado || fila.length) { e.preventDefault(); e.returnValue = ''; }
+  });
+
+  function adicionar(arquivos) {
+    Array.from(arquivos || []).forEach(arquivo => fila.push(criarItem(arquivo)));
+    processar();
+  }
+
+  async function processar() {
+    if (ocupado) return;
+    ocupado = true;
+    while (fila.length) {
+      await enviarItem(fila.shift());
+    }
+    ocupado = false;
+  }
+
+  function tipoDe(arquivo) {
+    if (arquivo.type) return arquivo.type.toLowerCase();
+    const ext = (arquivo.name.split('.').pop() || '').toLowerCase();
+    const mapa = {
+      jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp',
+      gif: 'image/gif', heic: 'image/heic', heif: 'image/heif',
+      mp4: 'video/mp4', m4v: 'video/mp4', mov: 'video/quicktime',
+      webm: 'video/webm', '3gp': 'video/3gpp'
+    };
+    return mapa[ext] || '';
+  }
+
+  function criarItem(arquivo) {
+    const li = document.createElement('li');
+    li.className = 'item';
+
+    const ehVideo = tipoDe(arquivo).indexOf('video/') === 0;
+    let mini;
+    if (ehVideo) {
+      mini = marcador('🎬');
+    } else {
+      mini = document.createElement('img');
+      mini.className = 'miniatura';
+      mini.alt = '';
+      const url = URL.createObjectURL(arquivo);
+      mini.onload = () => URL.revokeObjectURL(url);
+      mini.onerror = () => { URL.revokeObjectURL(url); mini.replaceWith(marcador('📷')); };
+      mini.src = url;
+    }
+
+    const info = document.createElement('div');
+    info.className = 'info';
+    const nome = document.createElement('div');
+    nome.className = 'nome-arq';
+    nome.textContent = arquivo.name || (ehVideo ? 'Vídeo' : 'Foto');
+    const status = document.createElement('div');
+    status.className = 'status';
+    status.textContent = 'Na fila…';
+    const barra = document.createElement('div');
+    barra.className = 'barra';
+    barra.innerHTML = '<span></span>';
+    barra.hidden = true;
+    info.append(nome, status, barra);
+
+    li.append(mini, info);
+    $('lista').prepend(li);
+    return { arquivo, li, status, barra, botao: null };
+  }
+
+  function marcador(emoji) {
+    const div = document.createElement('div');
+    div.className = 'miniatura';
+    div.textContent = emoji;
+    return div;
+  }
+
+  function definirStatus(item, classe, texto, carregando) {
+    item.li.className = 'item ' + classe;
+    item.status.textContent = texto;
+    item.barra.hidden = !carregando;
+    if (item.botao) { item.botao.remove(); item.botao = null; }
+  }
+
+  function mostrarErro(item, texto, podeRepetir) {
+    definirStatus(item, 'erro', texto, false);
+    if (podeRepetir) {
+      const b = document.createElement('button');
+      b.className = 'repetir';
+      b.type = 'button';
+      b.textContent = 'Tentar de novo';
+      b.addEventListener('click', () => {
+        definirStatus(item, '', 'Na fila…', false);
+        fila.push(item);
+        processar();
+      });
+      item.li.append(b);
+      item.botao = b;
+    }
+  }
+
+  async function enviarItem(item) {
+    const tipo = tipoDe(item.arquivo);
+    const ehVideo = tipo.indexOf('video/') === 0;
+    if (!ehVideo && tipo.indexOf('image/') !== 0) {
+      mostrarErro(item, 'Envie apenas fotos ou vídeos.', false);
+      return;
+    }
+    if (!configurado) {
+      mostrarErro(item, 'Página ainda não configurada.', false);
+      return;
+    }
+
+    definirStatus(item, 'enviando', ehVideo ? 'Enviando vídeo…' : 'Enviando…', true);
+    try {
+      const pronto = ehVideo ? item.arquivo : await reduzirFoto(item.arquivo);
+      const limiteMb = ehVideo ? CONFIG.MAX_MB_VIDEO : CONFIG.MAX_MB_FOTO;
+      if (pronto.size > limiteMb * 1024 * 1024) {
+        mostrarErro(item, 'Arquivo grande demais (máx. ' + limiteMb + ' MB).', false);
+        return;
+      }
+      const tipoFinal = pronto.type || tipo;
+      const dados = await paraBase64(pronto);
+      await comRetentativas(() => chamarServidor({
+        nome: nomeFinal(item.arquivo.name, tipoFinal),
+        tipo: tipoFinal,
+        dados: dados,
+        convidado: campoNome.value.trim()
+      }));
+      definirStatus(item, 'ok', '✓ Enviada! Obrigado 💛', false);
+      enviadas++;
+      $('contador').textContent = 'Você já enviou ' + enviadas +
+        (enviadas === 1 ? ' lembrança 💛' : ' lembranças 💛');
+    } catch (e) {
+      const msg = e && e.message ? e.message : '';
+      mostrarErro(item, msg && msg.length < 80 ? msg : 'Não foi possível enviar. Verifique a internet.', true);
+    }
+  }
+
+  function nomeFinal(nome, tipo) {
+    nome = nome || 'foto';
+    if (tipo === 'image/jpeg' && !/\.jpe?g$/i.test(nome)) {
+      return nome.replace(/\.[^.]+$/, '') + '.jpg';
+    }
+    return nome;
+  }
+
+  function reduzirFoto(arquivo) {
+    if (arquivo.size <= LIMITE_SEM_REDUZIR) return Promise.resolve(arquivo);
+    return new Promise(resolve => {
+      const url = URL.createObjectURL(arquivo);
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const escala = Math.min(1, LADO_MAX / Math.max(img.naturalWidth, img.naturalHeight));
+          const w = Math.round(img.naturalWidth * escala);
+          const h = Math.round(img.naturalHeight * escala);
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          URL.revokeObjectURL(url);
+          canvas.toBlob(b => resolve(b && b.size < arquivo.size ? b : arquivo), 'image/jpeg', 0.9);
+        } catch (e) {
+          URL.revokeObjectURL(url);
+          resolve(arquivo);
+        }
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); resolve(arquivo); };
+      img.src = url;
+    });
+  }
+
+  function paraBase64(blob) {
+    return new Promise((resolve, reject) => {
+      const leitor = new FileReader();
+      leitor.onload = () => resolve(String(leitor.result).split(',')[1]);
+      leitor.onerror = () => reject(leitor.error);
+      leitor.readAsDataURL(blob);
+    });
+  }
+
+  // Envia como text/plain para evitar a verificação prévia de CORS,
+  // que o Apps Script não suporta. Não envia cookies: o problema das
+  // várias contas Google não acontece aqui.
+  async function chamarServidor(envio) {
+    const resposta = await fetch(CONFIG.URL_SCRIPT.trim(), {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(envio),
+      redirect: 'follow'
+    });
+    if (!resposta.ok) throw new Error('Falha de conexão (' + resposta.status + ').');
+    let json;
+    try { json = await resposta.json(); } catch (e) { throw new Error('Resposta inesperada do servidor.'); }
+    if (!json.ok) throw new Error(json.erro || 'Erro ao salvar.');
+    return json;
+  }
+
+  const espera = ms => new Promise(r => setTimeout(r, ms));
+
+  async function comRetentativas(fn, tentativas = 4) {
+    let ultimoErro;
+    for (let i = 0; i < tentativas; i++) {
+      try {
+        return await fn();
+      } catch (e) {
+        ultimoErro = e;
+        if (i < tentativas - 1) await espera(1500 * Math.pow(2, i) + Math.random() * 1000);
+      }
+    }
+    throw ultimoErro;
+  }
+</script>
+</body>
+</html>
